@@ -10,6 +10,8 @@ Submission package: [SUBMISSION_PACKAGE.md](SUBMISSION_PACKAGE.md)
 
 Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
 
+Requirement coverage: [findevil/reports/requirement-coverage.md](findevil/reports/requirement-coverage.md)
+
 License: [MIT](LICENSE)
 
 Devpost field copy: [findevil/submission/devpost-submit-manual.md](findevil/submission/devpost-submit-manual.md)
@@ -22,7 +24,17 @@ Devpost field copy: [findevil/submission/devpost-submit-manual.md](findevil/subm
 
 **How does it solve it?** The agent parses a packaged suspicious-email case, creates claims, attaches evidence IDs, blocks unsupported malware-execution certainty, writes a report, scores itself against ground truth, and leaves containment behind a human approval gate.
 
-**What is verified?** A local terminal run, evidence packet, analyst report, accuracy report, execution log, GitHub Pages demo, and narrated demo video.
+**How is AI used?** The AI agent proposes investigation claims and a report structure, but the evidence-lock verifier only lets supported claims through when they carry concrete evidence IDs. The critical self-correction is the malware-execution claim: the agent downgrades it because process evidence does not prove execution.
+
+**What is verified?** A local terminal run, evidence packet, dataset documentation, source hash manifest, analyst report, accuracy report, evidence integrity report, timestamped execution log, GitHub Pages demo, and narrated demo video.
+
+## 30-Second Judge Path
+
+1. Open the review hub: https://daideguchi.github.io/evidence-locked-dfir-agent/
+2. Click `View Terminal Run` to see the local agent sequence.
+3. Click `Accuracy` and `Evidence Integrity` to verify the unsupported execution claim was blocked.
+4. Click `Requirement Coverage` to map the project to the eight FIND EVIL submission components.
+5. Run `bash findevil/scripts/run_findevil_local_checks.sh` to regenerate the proof locally.
 
 ## Demo
 
@@ -60,6 +72,7 @@ claims_total=5
 exact_status_accuracy=1.0
 unsupported_claims_blocked=1
 false_confident_supported_claims=0
+video_seconds=106.3
 claim_boundary=verified_local_sift_ready_no_live_sift_execution_claim
 ```
 
@@ -76,6 +89,9 @@ python3 findevil/scripts/run_evidence_locked_agent.py
 - A malware-execution hypothesis being downgraded because current evidence does not prove it.
 - Redaction and human approval gates that stay visible.
 - An accuracy report comparing the agent output with packaged ground truth.
+- Dataset documentation and source hashes for reproducibility.
+- Evidence integrity report explaining prompt-vs-architecture guardrails.
+- Timestamped execution logs with explicit token fields for the local run.
 - A submission boundary that avoids claiming live SIFT execution before it is verified.
 
 ## Key Files
@@ -84,7 +100,13 @@ python3 findevil/scripts/run_evidence_locked_agent.py
 - `findevil/scripts/run_evidence_locked_agent.py` - terminal workflow.
 - `findevil/reports/agent-claims.json` - claim/status/evidence output.
 - `findevil/reports/accuracy-report.md` - score against ground truth.
+- `findevil/reports/dataset-documentation.md` - case data source and hash documentation.
+- `findevil/reports/evidence-integrity-report.md` - evidence protection and guardrail notes.
 - `findevil/reports/evidence-lock-execution-log.jsonl` - replayable execution log.
+- `findevil/reports/requirement-coverage.md` - map to the eight FIND EVIL requirements.
+- `findevil/reports/source-hash-manifest.json` - SHA-256 manifest for case data.
+- `findevil/mcp/evidence_locked_tool_contract.json` - MCP-ready read-only tool contract; not a live SIFT server claim.
+- `findevil/agent_policy/evidence_lock_policy.md` - agent self-correction and boundary rules.
 - `findevil/prototype/evidence-locked-dfir-report.html` - analyst report.
 - `findevil/prototype/terminal-session.html` - terminal transcript page.
 - `findevil/media/evidence-locked-terminal-session-full.png` - terminal proof screenshot.

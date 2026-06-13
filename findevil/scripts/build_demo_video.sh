@@ -81,9 +81,11 @@ Then it creates claims. A phishing email claim is supported. The suspicious atta
 
 But the tempting claim is malware execution. The agent refuses to mark that as proven, because the process list does not show Word, a macro host, shell activity, or a child process chain.
 
-That is the product: an AI assistant that can be helpful without becoming careless. It binds conclusions to evidence IDs, writes an analyst report, scores itself against ground truth, and leaves endpoint isolation behind a human approval gate.
+That is the product: an AI assistant that can be helpful without becoming careless. It binds conclusions to evidence IDs, writes an analyst report, scores itself against ground truth, records source hashes, and leaves endpoint isolation behind a human approval gate.
 
-This submission is honest about its boundary. It is a verified local prototype with sanitized case data and a SIFT-ready shape. It does not claim live SIFT execution or real malware attribution.
+The review hub maps the project to all eight FIND EVIL submission components: repository, video, architecture, written description, dataset documentation, accuracy report, try-it-out instructions, and execution logs.
+
+This submission is honest about its boundary. It is a verified local prototype with sanitized case data, a SIFT-ready shape, and an MCP-ready read-only tool contract. It does not claim live SIFT execution or real malware attribution.
 TEXT
 
 "$EDGE_TTS_PYTHON" -m edge_tts \
@@ -95,7 +97,7 @@ TEXT
 make_text_slide \
   "Evidence-Locked DFIR Agent" \
   "AI-assisted incident response where evidence controls every claim" \
-  "Fast AI is useful only when unsupported certainty is treated as a risk." \
+  "Fast AI is useful only when unsupported certainty is blocked before the report." \
   "$TMP_DIR/slide-0.png"
 
 make_terminal_slide "$TMP_DIR/slide-1.png"
@@ -111,23 +113,23 @@ make_screenshot_slide "$REPO_ROOT/shared-agentops-engine/media/shared-dashboard-
   "$TMP_DIR/slide-3.png"
 
 make_text_slide \
-  "Safer Than Confident Summaries" \
-  "The agent blocks the unproven malware-execution claim" \
-  "Mailbox containment is visible; endpoint isolation remains a human decision." \
+  "All Eight Requirements Mapped" \
+  "Dataset docs, source hashes, accuracy report, and execution logs are linked" \
+  "A judge can trace the finding from case artifact to claim to report." \
   "$TMP_DIR/slide-4.png"
 
 make_screenshot_slide "$ROOT/media/evidence-locked-dfir-report-full.png" \
   "Submission Boundary" \
-  "Verified local prototype. Live SIFT execution is not claimed yet." \
+  "Verified local prototype. MCP/SIFT-ready contract. No live SIFT claim yet." \
   "$TMP_DIR/slide-5.png"
 
 ffmpeg -y \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-0.png" \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-1.png" \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-2.png" \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-3.png" \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-4.png" \
-  -loop 1 -t 14 -i "$TMP_DIR/slide-5.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-0.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-1.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-2.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-3.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-4.png" \
+  -loop 1 -t 18 -i "$TMP_DIR/slide-5.png" \
   -i "$TMP_DIR/narration.mp3" \
   -filter_complex "[0:v][1:v][2:v][3:v][4:v][5:v]concat=n=6:v=1:a=0,format=yuv420p[v];[6:a]loudnorm=I=-16:TP=-1.5:LRA=11,volume=0.85[a]" \
   -map "[v]" -map "[a]" -r 30 -shortest -movflags +faststart "$OUT"

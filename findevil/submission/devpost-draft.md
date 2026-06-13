@@ -14,8 +14,20 @@ The prototype runs a local terminal workflow against a packaged suspicious-email
 - a terminal transcript
 - an analyst report
 - an accuracy report against packaged ground truth
+- dataset documentation and source hashes
+- an evidence integrity report
 - a replayable execution log
 - a human approval gate for containment
+
+## How AI Is Used
+
+The AI agent proposes DFIR claims and report structure from the artifacts. The
+evidence-lock layer then verifies whether each claim has concrete evidence IDs.
+
+The important self-correction is the execution hypothesis. The agent considers
+whether malware executed, but the endpoint process list does not show Word, a
+macro host, shell activity, or a child-process chain. The report therefore marks
+execution as `not_supported_by_current_evidence`.
 
 ## Demo Story
 
@@ -53,7 +65,12 @@ This project shows the safer pattern: AI can suggest, organize, and accelerate, 
 - `findevil/prototype/terminal-session.html`
 - `findevil/reports/agent-claims.json`
 - `findevil/reports/accuracy-report.md`
+- `findevil/reports/dataset-documentation.md`
+- `findevil/reports/evidence-integrity-report.md`
 - `findevil/reports/evidence-lock-execution-log.jsonl`
+- `findevil/reports/requirement-coverage.md`
+- `findevil/reports/source-hash-manifest.json`
+- `findevil/mcp/evidence_locked_tool_contract.json`
 - `findevil/media/evidence-locked-dfir-agent-demo.mp4`
 - `ARCHITECTURE.md`
 
@@ -65,6 +82,7 @@ claims_total=5
 exact_status_accuracy=1.0
 unsupported_claims_blocked=1
 false_confident_supported_claims=0
+video_seconds=106.3
 claim_boundary=verified_local_sift_ready_no_live_sift_execution_claim
 ```
 

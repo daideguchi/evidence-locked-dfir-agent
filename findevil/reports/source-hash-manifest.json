@@ -1,0 +1,38 @@
+{
+  "case_id": "CASE-DFIR-002",
+  "generated_at": "2026-06-13T05:52:34Z",
+  "purpose": "Document that the local run uses inspectable, fixed sanitized artifacts.",
+  "case_data_write_policy": "read_only",
+  "files": [
+    {
+      "path": "findevil/case_data/email_headers.txt",
+      "sha256": "a022fc44326ecb090f9d8fb5bfec53eb9b3b9d968de273f65d9715c04ac425d8",
+      "bytes": 681
+    },
+    {
+      "path": "findevil/case_data/attachment_hashes.csv",
+      "sha256": "11576fc8d2db0fa2fac75df8a54d22e4f31da5e0663ce2a216afbaf4ebde39c9",
+      "bytes": 219
+    },
+    {
+      "path": "findevil/case_data/browser_timeline.csv",
+      "sha256": "4ffcd9feb76ff1746a62aada15e494e499e808d0bf866a605b3eda7fac3cb920",
+      "bytes": 372
+    },
+    {
+      "path": "findevil/case_data/endpoint_processes.csv",
+      "sha256": "dcdca9f96fa69a57e61c9cff6548c1ef5c47a1d12720273cb8366a0aab03ee57",
+      "bytes": 800
+    },
+    {
+      "path": "findevil/case_data/network_observations.log",
+      "sha256": "bc12b61d19711c09640c916b29b6042d066cac9d55cf73338bab83fc6ef0f1e3",
+      "bytes": 463
+    },
+    {
+      "path": "findevil/case_data/ground_truth.json",
+      "sha256": "0e38f19b1413309548b4349142a664cddf910498a024e10cca77422ba00d814b",
+      "bytes": 876
+    }
+  ]
+}

@@ -15,6 +15,10 @@
       --brand-soft: #fff3df;
       --blue: #264a8a;
       --blue-soft: #eaf0fb;
+      --ok: #087443;
+      --ok-soft: #e8f6ef;
+      --danger: #b42318;
+      --danger-soft: #ffebe9;
       --shadow: 0 16px 36px rgba(23,32,51,.08);
     }
     * { box-sizing: border-box; }
@@ -39,25 +43,39 @@
     .metric { border: 1px solid var(--line); border-radius: 8px; background: white; padding: 16px; min-height: 96px; }
     .metric strong { display: block; font-size: 28px; line-height: 1; margin-bottom: 8px; }
     .metric span { color: var(--muted); font-size: 13px; }
+    .path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .step { border: 1px solid var(--line); border-radius: 8px; background: white; padding: 16px; min-height: 150px; }
+    .step b { display: block; color: var(--ink); margin-bottom: 8px; }
+    .step span { display: inline-flex; width: fit-content; padding: 3px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .checklist { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .checklist th { color: var(--muted); font-size: 12px; text-align: left; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); padding: 9px 8px; }
+    .checklist td { border-bottom: 1px solid var(--line); padding: 10px 8px; vertical-align: top; }
+    .status { display: inline-flex; padding: 3px 8px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 800; font-size: 12px; }
+    .danger { background: var(--danger-soft); color: var(--danger); }
+    .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
     ul { margin: 0; padding-left: 20px; color: var(--muted); }
-    code { background: #eef2f7; border-radius: 4px; padding: 2px 5px; }
-    @media (max-width: 860px) { .hero, .grid, .metrics { grid-template-columns: 1fr; } }
+    code { background: #eef2f7; border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 860px) { .hero, .grid, .metrics, .path, .two { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main>
-    <div class="locator">FIND EVIL! · Evidence-Locked DFIR Agent · Review Hub</div>
+    <div class="locator">FIND EVIL! · Evidence-Locked DFIR Agent · 8-component review hub</div>
     <section class="hero">
       <div>
         <span class="badge">FIND EVIL!</span>
         <h1>Evidence-Locked DFIR Agent</h1>
-        <p>AI can help find evil, but evidence decides what is true. The agent runs a suspicious-email investigation where every supported claim cites evidence, unsupported malware execution is blocked, and containment remains a human decision.</p>
+        <p>AI can help find evil, but evidence decides what is true. The agent runs a suspicious-email investigation where every supported claim cites evidence, unsupported malware execution is blocked, original artifacts stay read-only, and containment remains a human decision.</p>
         <div class="actions">
           <a class="button" href="findevil/prototype/evidence-locked-dfir-report.html">Open Analyst Report</a>
           <a class="button blue" href="findevil/prototype/terminal-session.html">View Terminal Run</a>
+          <a class="button secondary" href="findevil/reports/requirement-coverage.md">Requirement Coverage</a>
+          <a class="button secondary" href="findevil/reports/dataset-documentation.md">Dataset</a>
+          <a class="button secondary" href="findevil/reports/accuracy-report.md">Accuracy</a>
+          <a class="button secondary" href="findevil/reports/evidence-lock-execution-log.jsonl">Execution Log</a>
           <a class="button secondary" href="https://www.youtube.com/watch?v=Z0kuG3GabyY">YouTube Demo</a>
           <a class="button secondary" href="ARCHITECTURE.md">Architecture</a>
-          <a class="button secondary" href="SUBMISSION_PACKAGE.md">Submission Package</a>
+          <a class="button secondary" href="findevil/mcp/evidence_locked_tool_contract.json">MCP Tool Contract</a>
           <a class="button secondary" href="https://github.com/daideguchi/evidence-locked-dfir-agent">GitHub</a>
         </div>
       </div>
@@ -65,20 +83,54 @@
         <source src="findevil/media/evidence-locked-dfir-agent-demo.mp4" type="video/mp4">
       </video>
     </section>
+    <section class="panel">
+      <h2>30-Second Judge Path</h2>
+      <div class="path">
+        <div class="step"><span>1</span><b>Run proof</b><p>Open the terminal run or run <code>bash findevil/scripts/run_findevil_local_checks.sh</code>.</p></div>
+        <div class="step"><span>2</span><b>Check self-correction</b><p>The malware-execution claim is downgraded because process evidence does not prove execution.</p></div>
+        <div class="step"><span>3</span><b>Audit evidence</b><p>Dataset hashes, evidence IDs, accuracy report, and execution log are linked from this page.</p></div>
+        <div class="step"><span>4</span><b>Read the boundary</b><p>SIFT-ready artifact shape and MCP-ready tool contract are shown without claiming live SIFT execution.</p></div>
+      </div>
+    </section>
     <section class="metrics">
+      <div class="metric"><strong>8/8</strong><span>required FIND EVIL submission components mapped</span></div>
       <div class="metric"><strong>5</strong><span>claims scored against packaged ground truth</span></div>
       <div class="metric"><strong>0</strong><span>false confident supported claims</span></div>
       <div class="metric"><strong>1</strong><span>unsupported execution claim blocked</span></div>
-      <div class="metric"><strong>1</strong><span>human approval gate for containment</span></div>
     </section>
     <section class="panel">
-      <h2>What The Demo Shows</h2>
-      <ul>
-        <li>A terminal-executable DFIR workflow against inspectable case data.</li>
-        <li>Every supported AI claim stays tied to evidence IDs.</li>
-        <li>Unsupported malware-execution certainty is corrected before the analyst report.</li>
-        <li>Accuracy, execution log, and human approval boundaries are included.</li>
-      </ul>
+      <h2>Official Requirement Coverage</h2>
+      <table class="checklist">
+        <thead><tr><th>Component</th><th>Where to verify</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Repository + license</td><td><a href="https://github.com/daideguchi/evidence-locked-dfir-agent">GitHub</a> / MIT license</td><td><span class="status">covered</span></td></tr>
+          <tr><td>Demo video</td><td><a href="https://www.youtube.com/watch?v=Z0kuG3GabyY">YouTube</a> and local MP4 with audio</td><td><span class="status">covered</span></td></tr>
+          <tr><td>Architecture diagram</td><td><a href="architecture-diagram.svg">diagram</a> and <a href="ARCHITECTURE.md">architecture notes</a></td><td><span class="status">covered</span></td></tr>
+          <tr><td>Dataset documentation</td><td><a href="findevil/reports/dataset-documentation.md">dataset report</a> and source hash manifest</td><td><span class="status">covered</span></td></tr>
+          <tr><td>Accuracy + evidence integrity</td><td><a href="findevil/reports/accuracy-report.md">accuracy report</a> and <a href="findevil/reports/evidence-integrity-report.md">integrity report</a></td><td><span class="status">covered</span></td></tr>
+          <tr><td>Execution logs</td><td><a href="findevil/reports/evidence-lock-execution-log.jsonl">JSONL log</a> with timestamps and token fields</td><td><span class="status">covered</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="two">
+      <div class="panel">
+        <h2>How AI Is Used</h2>
+        <ul>
+          <li>The AI agent proposes DFIR claims from case artifacts.</li>
+          <li>The evidence lock checks whether each claim cites concrete evidence IDs.</li>
+          <li>The self-correction path prevents unsupported execution certainty from reaching the report.</li>
+          <li>The analyst keeps containment authority.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>What It Does Not Claim</h2>
+        <ul>
+          <li>No live SANS SIFT execution is claimed.</li>
+          <li>No real victim data or malware attribution is claimed.</li>
+          <li>No endpoint isolation is automated.</li>
+          <li>No destructive tool is exposed in the MCP-ready contract.</li>
+        </ul>
+      </div>
     </section>
     <section class="grid">
       <a href="architecture-diagram.svg"><img src="architecture-diagram.svg" alt="Evidence-Locked DFIR architecture diagram"></a>
@@ -89,6 +141,7 @@
     <section class="panel">
       <h2>Verify Locally</h2>
       <p><code>bash findevil/scripts/run_findevil_local_checks.sh</code></p>
+      <p>Expected markers: <code>findevil_local_checks_ok</code>, <code>exact_status_accuracy=1.0</code>, <code>unsupported_claims_blocked=1</code>, <code>claim_boundary=verified_local_sift_ready_no_live_sift_execution_claim</code>.</p>
     </section>
   </main>
 </body>
