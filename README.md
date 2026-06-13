@@ -4,7 +4,9 @@ AI-assisted incident response where every claim must cite evidence and unsupport
 
 Live demo: https://daideguchi.github.io/evidence-locked-dfir-agent/
 
-YouTube demo: https://www.youtube.com/watch?v=Z0kuG3GabyY
+YouTube demo: https://www.youtube.com/watch?v=ODDHdgcDlD4
+
+YouTube channel: PETOPIA AI
 
 Submission package: [SUBMISSION_PACKAGE.md](SUBMISSION_PACKAGE.md)
 
@@ -47,8 +49,9 @@ Devpost field copy: [findevil/submission/devpost-submit-manual.md](findevil/subm
 Demo video:
 
 ```text
-https://www.youtube.com/watch?v=Z0kuG3GabyY
+https://www.youtube.com/watch?v=ODDHdgcDlD4
 findevil/media/evidence-locked-dfir-agent-demo.mp4
+findevil/media/evidence-locked-dfir-agent-thumbnail.png
 ```
 
 Open in browser:
@@ -110,6 +113,7 @@ python3 findevil/scripts/run_evidence_locked_agent.py
 - `findevil/prototype/evidence-locked-dfir-report.html` - analyst report.
 - `findevil/prototype/terminal-session.html` - terminal transcript page.
 - `findevil/media/evidence-locked-terminal-session-full.png` - terminal proof screenshot.
+- `findevil/media/evidence-locked-dfir-agent-thumbnail.png` - custom YouTube thumbnail uploaded to PETOPIA AI.
 - `findevil/media/architecture-diagram.png` - PNG architecture diagram for Devpost upload/review.
 - `ARCHITECTURE.md` - component and data-flow explanation.
 

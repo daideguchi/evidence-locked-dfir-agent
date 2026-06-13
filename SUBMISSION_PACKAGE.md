@@ -12,7 +12,9 @@ AI-assisted incident response where every claim must cite evidence and unsupport
 
 - Repository: https://github.com/daideguchi/evidence-locked-dfir-agent
 - Live demo: https://daideguchi.github.io/evidence-locked-dfir-agent/
-- YouTube demo: https://www.youtube.com/watch?v=Z0kuG3GabyY
+- YouTube demo: https://www.youtube.com/watch?v=ODDHdgcDlD4
+- YouTube channel: PETOPIA AI
+- YouTube thumbnail: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/findevil/media/evidence-locked-dfir-agent-thumbnail.png
 - Architecture: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/ARCHITECTURE.md
 - Architecture PNG: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/findevil/media/architecture-diagram.png
 - Requirement coverage: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/findevil/reports/requirement-coverage.md
@@ -25,7 +27,9 @@ AI-assisted incident response where every claim must cite evidence and unsupport
 
 YouTube demo:
 
-- https://www.youtube.com/watch?v=Z0kuG3GabyY
+- https://www.youtube.com/watch?v=ODDHdgcDlD4
+- Channel: PETOPIA AI
+- Custom thumbnail: `findevil/media/evidence-locked-dfir-agent-thumbnail.png`
 
 Final local demo video:
 

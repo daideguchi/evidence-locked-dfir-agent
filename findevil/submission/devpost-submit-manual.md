@@ -7,7 +7,7 @@ Use this if Devpost automation hits reCAPTCHA.
 - Hackathon: https://findevil.devpost.com/
 - Repository: https://github.com/daideguchi/evidence-locked-dfir-agent
 - Live demo: https://daideguchi.github.io/evidence-locked-dfir-agent/
-- YouTube demo: https://www.youtube.com/watch?v=Z0kuG3GabyY
+- YouTube demo: https://www.youtube.com/watch?v=ODDHdgcDlD4
 - Submission package: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/SUBMISSION_PACKAGE.md
 - Architecture: https://raw.githubusercontent.com/daideguchi/evidence-locked-dfir-agent/main/ARCHITECTURE.md
 - Terminal proof: https://daideguchi.github.io/evidence-locked-dfir-agent/findevil/prototype/terminal-session.html
