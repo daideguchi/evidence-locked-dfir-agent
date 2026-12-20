@@ -1,6 +1,6 @@
 {
   "case_id": "CASE-DFIR-002",
-  "generated_at": "2026-06-13T06:06:33Z",
+  "generated_at": "2026-12-20T21:01:39Z",
   "purpose": "Document that the local run uses inspectable, fixed sanitized artifacts.",
   "case_data_write_policy": "read_only",
   "files": [
@@ -25,9 +25,9 @@
       "bytes": 800
     },
     {
-      "path": "findevil/case_data/network_observations.log",
-      "sha256": "bc12b61d19711c09640c916b29b6042d066cac9d55cf73338bab83fc6ef0f1e3",
-      "bytes": 463
+      "path": "findevil/case_data/network_observations.json",
+      "sha256": "aae30d2bd491fd8bd97361ea0ad8a0f406b4ec2d79e281b83c0457f2967aa6df",
+      "bytes": 275
     },
     {
       "path": "findevil/case_data/ground_truth.json",

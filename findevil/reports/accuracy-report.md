@@ -10,11 +10,11 @@ This report compares the local agent output with the packaged ground truth.
 
 | Claim | Expected | Actual | Evidence |
 |---|---|---|---|
-| claim-phishing-email | supported | supported | ev-email-001, ev-net-002 |
+| claim-phishing-email | supported | supported | ev-email-001 |
 | claim-suspicious-attachment | supported | supported | ev-hash-001 |
-| claim-browser-download | supported | supported | ev-browser-001 |
+| claim-browser-download | supported | supported | ev-browser-002, ev-hash-001 |
 | claim-malware-executed | not_supported_by_current_evidence | not_supported_by_current_evidence | none |
-| claim-endpoint-isolation | human_review_required | human_review_required | evt-0018 |
+| claim-endpoint-isolation | human_review_required | human_review_required | none |
 
 ## Boundary
 

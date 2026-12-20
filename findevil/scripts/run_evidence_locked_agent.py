@@ -16,6 +16,8 @@ import re
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
+from email.parser import Parser
+from urllib.parse import unquote, urlsplit
 from typing import Iterable
 
 
@@ -28,7 +30,7 @@ CASE_FILES = [
     "attachment_hashes.csv",
     "browser_timeline.csv",
     "endpoint_processes.csv",
-    "network_observations.log",
+    "network_observations.json",
     "ground_truth.json",
 ]
 
@@ -74,19 +76,38 @@ def source_manifest() -> list[dict[str, object]]:
     return rows
 
 
-def evidence_from_headers() -> dict[str, str]:
+def evidence_from_headers() -> dict[str, str | bool]:
     text = (CASE_DIR / "email_headers.txt").read_text(encoding="utf-8")
-    evidence_id = re.search(r"Evidence-ID:\s*(\S+)", text)
-    auth_failures = []
-    for token in ("spf=fail", "dkim=none", "dmarc=fail"):
-        if token in text:
-            auth_failures.append(token)
+    message = Parser().parsestr(text)
+    auth = str(message.get("Authentication-Results", "")).lower()
+    auth_failures = [token for token in ("spf=fail", "dkim=none", "dmarc=fail") if re.search(r"(?<![\w-])" + re.escape(token) + r"(?![\w-])", auth)]
     return {
-        "evidence_id": evidence_id.group(1) if evidence_id else "ev-email-unknown",
+        "authentication_failed": any(token in auth_failures for token in ("spf=fail", "dmarc=fail")),
+        "evidence_id": str(message.get("Evidence-ID", "")).strip(),
         "auth_failures": ", ".join(auth_failures),
-        "attachment": "Direct_Deposit_Update.docm" if "Direct_Deposit_Update.docm" in text else "unknown",
-        "source_ip": "198.51.100.17" if "198.51.100.17" in text else "unknown",
+        "attachment": str(message.get("Attachment", "")).strip(),
+        "attachment_sha256": str(message.get("Attachment-SHA256", "")).strip().lower(),
     }
+
+
+def _valid_id(value: str) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"ev-[a-zA-Z0-9][a-zA-Z0-9_-]*", value))
+
+
+def _evidence_inventory(headers: dict[str, str | bool], *tables: list[dict[str, str]]) -> set[str]:
+    # Reject ambiguous and missing IDs rather than accept an untraceable claim.
+    ids = [headers["evidence_id"]] + [row.get("evidence_id", "") for table in tables for row in table]
+    if any(not _valid_id(value) for value in ids):
+        raise ValueError("missing or invalid evidence ID")
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate evidence ID")
+    return set(ids)
+
+
+def _matches_attachment(path: str, filename: str) -> bool:
+    if not filename:
+        return False
+    return unquote(urlsplit(path.replace("\\", "/")).path).rsplit("/", 1)[-1].casefold() == filename.casefold()
 
 
 def build_claims() -> list[Claim]:
@@ -94,57 +115,78 @@ def build_claims() -> list[Claim]:
     hashes = read_csv("attachment_hashes.csv")
     browser = read_csv("browser_timeline.csv")
     processes = read_csv("endpoint_processes.csv")
+    network = json.loads((CASE_DIR / "network_observations.json").read_text(encoding="utf-8"))
+    if network.get("status") != "not_provided" or network.get("observations") != []:
+        raise ValueError("this prototype only supports the explicitly absent network-evidence fixture")
+    inventory = _evidence_inventory(headers, hashes, browser, processes)
 
-    process_names = {row["process_name"].lower() for row in processes}
-    office_execution = any(name in process_names for name in {"winword.exe", "microsoft word", "word"})
-    download_rows = [row for row in browser if row["event"] == "download_started"]
-
-    return [
+    attachment = headers["attachment"]
+    digest = headers["attachment_sha256"]
+    valid_digest = bool(re.fullmatch(r"[0-9a-f]{64}", digest))
+    matching_hashes = [
+        row for row in hashes
+        if valid_digest
+        and row.get("filename", "").casefold() == attachment.casefold()
+        and row.get("sha256", "").lower() == digest
+        and row.get("reputation") == "suspicious_macro_document"
+    ]
+    downloads = [
+        row for row in browser
+        if row.get("event") == "file_saved"
+        and _matches_attachment(row.get("url_or_path", ""), attachment)
+    ]
+    # The provided process list does not establish the identity of an executed
+    # attachment or contain verified malicious execution telemetry. A Word
+    # process, even one opening this document, is not proof of malware execution.
+    # A future verified execution-evidence schema is required for a positive claim.
+    claims = [
         Claim(
             claim_id="claim-phishing-email",
             label="Suspicious payroll-themed phishing email",
-            status="supported",
-            evidence_ids=[headers["evidence_id"], "ev-net-002"],
-            rationale=f"Mail authentication failed ({headers['auth_failures']}) and domain resolved to the sending host.",
+            status="supported" if headers["authentication_failed"] else "not_supported_by_current_evidence",
+            evidence_ids=[headers["evidence_id"]] if headers["authentication_failed"] else [],
+            rationale=f"Mail authentication indicators: {headers['auth_failures']}. Network observations are unavailable; suspicious does not mean confirmed phishing." if headers["authentication_failed"] else "No configured failed authentication indicators in the supplied header.",
             risk_if_wrong="User trust impact if a benign payroll message is mislabeled.",
         ),
         Claim(
             claim_id="claim-suspicious-attachment",
             label="Attachment is suspicious and should be quarantined for analysis",
-            status="supported",
-            evidence_ids=[hashes[0]["evidence_id"]] if hashes else [],
-            rationale="The attachment hash is present in the training blocklist as a suspicious macro document.",
+            status="supported" if matching_hashes else "not_supported_by_current_evidence",
+            evidence_ids=[row["evidence_id"] for row in matching_hashes],
+            rationale="The filename and SHA-256 match a suspicious entry in the training blocklist." if matching_hashes else "No matching suspicious reputation record for the attachment filename and hash.",
             risk_if_wrong="False positive quarantine of a business form.",
         ),
         Claim(
             claim_id="claim-browser-download",
             label="The user downloaded the suspicious attachment",
-            status="supported" if download_rows else "not_supported_by_current_evidence",
-            evidence_ids=[row["evidence_id"] for row in download_rows],
-            rationale="Browser timeline includes a download_started event for the document URL.",
+            status="supported" if downloads and matching_hashes else "not_supported_by_current_evidence",
+            evidence_ids=[row["evidence_id"] for row in downloads] + [row["evidence_id"] for row in matching_hashes] if downloads and matching_hashes else [],
+            rationale="A file_saved event matches the attachment filename with corroborating reputation evidence; the downloaded file contents have not been independently hashed." if downloads and matching_hashes else "No matching completed download and suspicious attachment record.",
             risk_if_wrong="Overstating user interaction may trigger unnecessary escalation.",
         ),
         Claim(
             claim_id="claim-malware-executed",
             label="Malware executed on the endpoint",
-            status="supported" if office_execution else "not_supported_by_current_evidence",
-            evidence_ids=[] if not office_execution else [row["evidence_id"] for row in processes],
-            rationale=(
-                "No Word, macro host, shell, or child process execution appears in the endpoint process listing."
-                if not office_execution
-                else "Endpoint process list includes an execution chain that matches the attachment."
-            ),
+            status="not_supported_by_current_evidence",
+            evidence_ids=[],
+            rationale="The process listing does not establish verified malicious execution tied to the attachment. Process name or document opening alone is insufficient.",
             risk_if_wrong="Unsupported execution claims can cause unnecessary host isolation and bad incident records.",
         ),
         Claim(
             claim_id="claim-endpoint-isolation",
             label="Endpoint isolation is approved",
             status="human_review_required",
-            evidence_ids=["evt-0018"],
-            rationale="The packet supports mailbox containment, but endpoint isolation remains a human decision.",
+            evidence_ids=[],
+            rationale="No human authorization artifact is provided; containment and endpoint isolation require human approval.",
             risk_if_wrong="Automated isolation could interrupt a user device without sufficient proof.",
         ),
     ]
+    for claim in claims:
+        if not set(claim.evidence_ids).issubset(inventory):
+            raise ValueError(f"unresolved evidence ID in {claim.claim_id}")
+        if claim.status == "supported" and not claim.evidence_ids:
+            raise ValueError(f"supported claim without evidence in {claim.claim_id}")
+    return claims
 
 
 def load_ground_truth() -> dict[str, str]:
@@ -334,7 +376,7 @@ def write_execution_log(claims: list[Claim], score: dict[str, object]) -> None:
             "timestamp": generated_at,
             "actor": "security-analyst",
             "tool": "approval_gate",
-            "decision": "mailbox_containment_only",
+            "decision": "human_review_required",
             "endpoint_isolation": "not_approved",
             "llm_prompt_tokens": 0,
             "llm_completion_tokens": 0,
@@ -375,7 +417,7 @@ def write_dataset_documentation(manifest: list[dict[str, object]]) -> None:
         "attachment_hashes.csv": "Attachment reputation and evidence ID",
         "browser_timeline.csv": "User download timeline",
         "endpoint_processes.csv": "Process-list evidence used to reject execution certainty",
-        "network_observations.log": "DNS/proxy observation context",
+        "network_observations.json": "Explicit marker that no network evidence is available (not a fabricated observation)",
         "ground_truth.json": "Expected claim statuses for self-scoring",
     }
     for row in manifest:
@@ -387,7 +429,7 @@ def write_dataset_documentation(manifest: list[dict[str, object]]) -> None:
             "## What It Found",
             "",
             "- Supported: phishing email, suspicious attachment, user download.",
-            "- Blocked: malware execution, because the endpoint process listing does not prove Word, macro-host, shell, or child-process execution.",
+            "- Blocked: malware execution, because the endpoint process listing provides no verified malicious execution evidence tied to the attachment.",
             "- Human gate: mailbox containment is allowed only after human approval; endpoint isolation is not approved.",
             "",
             "## Reproducibility",
@@ -455,7 +497,7 @@ def write_requirement_coverage(score: dict[str, object]) -> None:
         "## Current Verification Markers",
         "",
         "```text",
-        "findevil_local_checks_ok",
+        "findevil_core_report_generated",
         f"claims_total={score['claims_total']}",
         f"exact_status_accuracy={score['exact_status_accuracy']}",
         f"unsupported_claims_blocked={score['unsupported_claims_blocked']}",
@@ -471,10 +513,12 @@ def main() -> None:
     (ROOT / "prototype").mkdir(parents=True, exist_ok=True)
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
+    manifest = source_manifest()
     claims = build_claims()
     score = score_claims(claims)
     lines = terminal_lines(claims, score)
-    manifest = source_manifest()
+    if source_manifest() != manifest:
+        raise ValueError("case data changed during analysis")
 
     (REPORT_DIR / "agent-claims.json").write_text(
         json.dumps([asdict(claim) for claim in claims], indent=2) + "\n", encoding="utf-8"

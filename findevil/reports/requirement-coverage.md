@@ -16,7 +16,7 @@ This table maps the submission to the eight required Devpost components.
 ## Current Verification Markers
 
 ```text
-findevil_local_checks_ok
+findevil_core_report_generated
 claims_total=5
 exact_status_accuracy=1.0
 unsupported_claims_blocked=1

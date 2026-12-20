@@ -18,6 +18,29 @@ License: [MIT](LICENSE)
 
 Devpost field copy: [findevil/submission/devpost-submit-manual.md](findevil/submission/devpost-submit-manual.md)
 
+## Quick start (free, offline, Python 3.10+)
+
+The maintained core is a deterministic evidence-verification prototype. It does **not** call a live LLM or require an API key. It is not a production incident-response product.
+
+```bash
+python3 -m unittest discover -s findevil/tests -v
+python3 findevil/scripts/run_evidence_locked_agent.py
+```
+
+These commands need only Python's standard library. The first runs the regression suite; the second writes derived reports and a terminal HTML view from the packaged synthetic case. Case files remain read-only. The historical hackathon walkthrough and video commands below are separate from these core tests and may require multimedia dependencies.
+
+### Evidence boundaries
+
+- Suspicious authentication and attachment-reputation indicators are not definitive malware attribution.
+- A completed download record is required, and filename/reputation matches are not an independent hash of the downloaded file.
+- Word running or opening a document is not evidence of malicious execution. The current schema has no verified malicious-execution telemetry, so it cannot make a positive execution finding.
+- Network observations from the original local demo were not included in the previous public tree. The new `network_observations.json` explicitly records their absence, not a recreated observation.
+- Supported claims cite existing, unique evidence IDs; missing or duplicate IDs cause rejection. Containment always requires human authorization.
+
+The test cases are synthetic, not a measurement of real-world forensic accuracy. Historical screenshots and video illustrate the earlier prototype, not the current test run.
+
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Security reporting: [SECURITY.md](SECURITY.md).
+
 ## Judge Quick Read
 
 **Who is this for?** Security analysts and incident responders.

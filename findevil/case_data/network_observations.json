@@ -1,0 +1,5 @@
+{
+  "status": "not_provided",
+  "observations": [],
+  "provenance": "The earlier public tree did not contain network_observations.log. No original network observations were recovered. This v0.2 fixture explicitly records their absence and must not be treated as evidence."
+}

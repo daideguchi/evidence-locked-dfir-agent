@@ -14,7 +14,7 @@ Sanitized case data
   hash lookup
   browser timeline
   process list
-  network observations
+  network evidence availability marker (no observations supplied)
         |
         v
 Local evidence parser

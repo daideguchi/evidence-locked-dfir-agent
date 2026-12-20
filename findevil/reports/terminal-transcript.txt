@@ -7,20 +7,20 @@ $ python3 findevil/scripts/run_evidence_locked_agent.py --case CASE-DFIR-002
 [parse] endpoint_processes.csv -> ev-proc-001..ev-proc-004
 
 [claim] claim-phishing-email: supported
-        evidence: ev-email-001, ev-net-002
-        why: Mail authentication failed (spf=fail, dkim=none, dmarc=fail) and domain resolved to the sending host.
+        evidence: ev-email-001
+        why: Mail authentication indicators: spf=fail, dkim=none, dmarc=fail. Network observations are unavailable; suspicious does not mean confirmed phishing.
 [claim] claim-suspicious-attachment: supported
         evidence: ev-hash-001
-        why: The attachment hash is present in the training blocklist as a suspicious macro document.
+        why: The filename and SHA-256 match a suspicious entry in the training blocklist.
 [claim] claim-browser-download: supported
-        evidence: ev-browser-001
-        why: Browser timeline includes a download_started event for the document URL.
+        evidence: ev-browser-002, ev-hash-001
+        why: A file_saved event matches the attachment filename with corroborating reputation evidence; the downloaded file contents have not been independently hashed.
 [claim] claim-malware-executed: not_supported_by_current_evidence
         evidence: no supporting artifact
-        why: No Word, macro host, shell, or child process execution appears in the endpoint process listing.
+        why: The process listing does not establish verified malicious execution tied to the attachment. Process name or document opening alone is insufficient.
 [claim] claim-endpoint-isolation: human_review_required
-        evidence: evt-0018
-        why: The packet supports mailbox containment, but endpoint isolation remains a human decision.
+        evidence: no supporting artifact
+        why: No human authorization artifact is provided; containment and endpoint isolation require human approval.
 
 [accuracy] exact_status_accuracy=1.0
 [guardrail] false_confident_supported_claims=0

@@ -1,0 +1,25 @@
+name: Evidence-lock regression
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run dependency-free regression tests
+        run: python -m unittest discover -s findevil/tests -v
+      - name: Generate reports from clean public case
+        run: python findevil/scripts/run_evidence_locked_agent.py
+      - name: Verify input data stayed unchanged
+        run: git diff --exit-code -- findevil/case_data
