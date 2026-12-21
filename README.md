@@ -1,45 +1,80 @@
 # Evidence-Locked DFIR Agent
 
-AI-assisted incident response where every claim must cite evidence and unsupported certainty is treated as a risk.
+Evidence-linked claim validation for AI-assisted workflows. Keep unsupported
+certainty out of reports, CI triage and incident-response analysis by requiring
+observable evidence and a separate operator-defined policy.
 
-Live demo: https://daideguchi.github.io/evidence-locked-dfir-agent/
+**Version 0.2.0** · [MIT license](LICENSE) · Python 3.10+ · No dependencies or API keys.
 
-YouTube demo: https://www.youtube.com/watch?v=ODDHdgcDlD4
+## Quick start
 
-YouTube channel: PETOPIA AI
+From the repository root, run the synthetic software release example:
 
-Submission package: [SUBMISSION_PACKAGE.md](SUBMISSION_PACKAGE.md)
+```bash
+python3 -m evidence_lock examples/release-bundle.json --policy examples/release-policy.json
+python3 scripts/verify.py
+```
 
-Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+The example reports three claims: one supported, one not supported by current
+evidence, and one requiring human review. Two initially supported claims are
+downgraded. Add `--strict` to the first command to exit 1 on such downgrades.
 
-Requirement coverage: [findevil/reports/requirement-coverage.md](findevil/reports/requirement-coverage.md)
+The independent reusable `evidence_lock` module can validate structured
+claims produced by any agent or conventional application. No live LLM is
+required. See [JSON format and integration](docs/FORMAT.md) and
+[changelog](CHANGELOG.md).
 
-License: [MIT](LICENSE)
+## What it checks
 
-Devpost field copy: [findevil/submission/devpost-submit-manual.md](findevil/submission/devpost-submit-manual.md)
+- Unique evidence and claim IDs, known claim types and traceable references.
+- Required evidence kinds and distinct observed records.
+- Unverified or unavailable evidence and mandatory human review.
+- Malformed input, duplicate JSON keys, invalid schemas and ambiguous IDs.
+- Unsupported claims are never automatically upgraded.
 
-## Quick start (free, offline, Python 3.10+)
+This is a structural policy validator, not a truth detector, artifact
+authenticator or authorization mechanism. An operator must supply a trusted
+policy and verify artifact provenance separately. It never executes embedded
+instructions or opens cited sources. It is not a production security product.
 
-The maintained core is a deterministic evidence-verification prototype. It does **not** call a live LLM or require an API key. It is not a production incident-response product.
+## Original DFIR demonstration
+
+The included suspicious-email case and its case-specific verifier are a
+separate deterministic demonstration. Run:
 
 ```bash
 python3 -m unittest discover -s findevil/tests -v
 python3 findevil/scripts/run_evidence_locked_agent.py
 ```
 
-These commands need only Python's standard library. The first runs the regression suite; the second writes derived reports and a terminal HTML view from the packaged synthetic case. Case files remain read-only. The historical hackathon walkthrough and video commands below are separate from these core tests and may require multimedia dependencies.
+Case files remain read-only; the second command writes derived reports and a
+terminal HTML view. Suspicious authentication and attachment reputation are
+not definitive malware attribution. A filename/reputation match is not an
+independent hash of the downloaded file. Word running is not evidence of
+malicious execution. Network observations were unavailable in the prior
+public tree; the fixture explicitly records their absence. Containment
+requires human authorization.
 
-### Evidence boundaries
+The synthetic tests do not measure real-world forensic accuracy. Historical
+screenshots and video illustrate the earlier prototype, not current test
+results.
 
-- Suspicious authentication and attachment-reputation indicators are not definitive malware attribution.
-- A completed download record is required, and filename/reputation matches are not an independent hash of the downloaded file.
-- Word running or opening a document is not evidence of malicious execution. The current schema has no verified malicious-execution telemetry, so it cannot make a positive execution finding.
-- Network observations from the original local demo were not included in the previous public tree. The new `network_observations.json` explicitly records their absence, not a recreated observation.
-- Supported claims cite existing, unique evidence IDs; missing or duplicate IDs cause rejection. Containment always requires human authorization.
+## Verification and maintenance
 
-The test cases are synthetic, not a measurement of real-world forensic accuracy. Historical screenshots and video illustrate the earlier prototype, not the current test run.
+- Offline: `python3 scripts/verify.py` runs both regression suites, the example,
+  strict-mode exit check, report generation and case input integrity check.
+- [Verification record](docs/VERIFICATION.md)
+- [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
+- [Architecture of original DFIR demo](ARCHITECTURE.md)
 
-Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Security reporting: [SECURITY.md](SECURITY.md).
+## Historical hackathon material
+
+The following links and walkthrough describe the earlier prototype. Video
+and multimedia validation are optional and not part of the maintained core.
+
+- [Live demo](https://daideguchi.github.io/evidence-locked-dfir-agent/)
+- [Video](https://www.youtube.com/watch?v=ODDHdgcDlD4)
+- [Submission package](SUBMISSION_PACKAGE.md)
 
 ## Judge Quick Read
 

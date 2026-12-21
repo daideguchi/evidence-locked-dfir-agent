@@ -1,6 +1,6 @@
 # Security policy
 
-This repository is a demonstration of evidence validation, not a production incident-response tool. It cannot establish malware execution from process names, and it does not authorize containment. Do not use the demo to make real-world security decisions without independent investigation.
+This repository is a demonstration of evidence validation, not a production incident-response tool. It cannot establish malware execution from process names, and it does not authorize containment. The reusable validator checks declared evidence relationships, not factual truth, artifact provenance, or authorization. Keep operator policy separate from agent-generated input. Do not use the demo to make real-world security decisions without independent investigation.
 
 ## Reporting a flaw
 
