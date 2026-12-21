@@ -12,7 +12,7 @@ story.
 - `attachment_hashes.csv` - attachment hash and reputation lookup result.
 - `browser_timeline.csv` - browser/download timeline for the affected user.
 - `endpoint_processes.csv` - endpoint process listing around the reported time.
-- `network_observations.log` - sanitized proxy/DNS observations.
+- `network_observations.json` - explicit absence of the earlier untracked network log; there are no supplied DNS/proxy records, and no network claim may cite this marker.
 - `ground_truth.json` - expected claim outcomes used by the accuracy report.
 
 ## Evidence Rules
@@ -28,3 +28,5 @@ story.
 This is a verified local prototype using sanitized case data. It is SIFT-ready
 in shape, but this repository does not claim live SIFT execution or real malware
 attribution.
+
+The current public packet contains an explicit absent-network marker rather than reconstructed historical observations. It is safe to reproduce with the Python standard-library regression tests.

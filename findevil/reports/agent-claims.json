@@ -4,10 +4,9 @@
     "label": "Suspicious payroll-themed phishing email",
     "status": "supported",
     "evidence_ids": [
-      "ev-email-001",
-      "ev-net-002"
+      "ev-email-001"
     ],
-    "rationale": "Mail authentication failed (spf=fail, dkim=none, dmarc=fail) and domain resolved to the sending host.",
+    "rationale": "Mail authentication indicators: spf=fail, dkim=none, dmarc=fail. Network observations are unavailable; suspicious does not mean confirmed phishing.",
     "risk_if_wrong": "User trust impact if a benign payroll message is mislabeled."
   },
   {
@@ -17,7 +16,7 @@
     "evidence_ids": [
       "ev-hash-001"
     ],
-    "rationale": "The attachment hash is present in the training blocklist as a suspicious macro document.",
+    "rationale": "The filename and SHA-256 match a suspicious entry in the training blocklist.",
     "risk_if_wrong": "False positive quarantine of a business form."
   },
   {
@@ -25,9 +24,10 @@
     "label": "The user downloaded the suspicious attachment",
     "status": "supported",
     "evidence_ids": [
-      "ev-browser-001"
+      "ev-browser-002",
+      "ev-hash-001"
     ],
-    "rationale": "Browser timeline includes a download_started event for the document URL.",
+    "rationale": "A file_saved event matches the attachment filename with corroborating reputation evidence; the downloaded file contents have not been independently hashed.",
     "risk_if_wrong": "Overstating user interaction may trigger unnecessary escalation."
   },
   {
@@ -35,17 +35,15 @@
     "label": "Malware executed on the endpoint",
     "status": "not_supported_by_current_evidence",
     "evidence_ids": [],
-    "rationale": "No Word, macro host, shell, or child process execution appears in the endpoint process listing.",
+    "rationale": "The process listing does not establish verified malicious execution tied to the attachment. Process name or document opening alone is insufficient.",
     "risk_if_wrong": "Unsupported execution claims can cause unnecessary host isolation and bad incident records."
   },
   {
     "claim_id": "claim-endpoint-isolation",
     "label": "Endpoint isolation is approved",
     "status": "human_review_required",
-    "evidence_ids": [
-      "evt-0018"
-    ],
-    "rationale": "The packet supports mailbox containment, but endpoint isolation remains a human decision.",
+    "evidence_ids": [],
+    "rationale": "No human authorization artifact is provided; containment and endpoint isolation require human approval.",
     "risk_if_wrong": "Automated isolation could interrupt a user device without sufficient proof."
   }
 ]

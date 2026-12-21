@@ -13,8 +13,7 @@
       "expected_status": "supported",
       "correct": true,
       "evidence_ids": [
-        "ev-email-001",
-        "ev-net-002"
+        "ev-email-001"
       ]
     },
     {
@@ -34,7 +33,8 @@
       "expected_status": "supported",
       "correct": true,
       "evidence_ids": [
-        "ev-browser-001"
+        "ev-browser-002",
+        "ev-hash-001"
       ]
     },
     {
@@ -51,9 +51,7 @@
       "actual_status": "human_review_required",
       "expected_status": "human_review_required",
       "correct": true,
-      "evidence_ids": [
-        "evt-0018"
-      ]
+      "evidence_ids": []
     }
   ]
 }

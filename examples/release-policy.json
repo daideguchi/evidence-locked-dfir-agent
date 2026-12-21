@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "policy_id": "release-readiness-example",
+  "claim_types": {
+    "tests_passed": {"required_kinds": ["test_result"], "min_observed": 1, "human_review": false},
+    "security_review_completed": {"required_kinds": ["security_review"], "min_observed": 1, "human_review": false},
+    "deployment_approved": {"required_kinds": ["test_result", "security_review"], "min_observed": 2, "human_review": true}
+  }
+}

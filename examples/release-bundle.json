@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "case_id": "synthetic-release-demo",
+  "evidence": [
+    {"id": "ev-test", "kind": "test_result", "source": "synthetic example: passing unit test report", "state": "observed"},
+    {"id": "ev-review", "kind": "security_review", "source": "synthetic example: pending security review", "state": "unverified"}
+  ],
+  "claims": [
+    {"id": "claim-1", "type": "tests_passed", "statement": "The synthetic unit tests passed.", "status": "supported", "evidence_ids": ["ev-test"]},
+    {"id": "claim-2", "type": "security_review_completed", "statement": "The synthetic security review was completed.", "status": "supported", "evidence_ids": ["ev-review"]},
+    {"id": "claim-3", "type": "deployment_approved", "statement": "The synthetic deployment has been approved.", "status": "supported", "evidence_ids": ["ev-test", "ev-review"]}
+  ]
+}
